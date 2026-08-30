@@ -1,11 +1,11 @@
 # Release checklist
 
-This checklist is intentionally stricter than the normal development CI. A public release must not be created while a required item for the exact release commit is unchecked.
+This checklist is intentionally stricter than the normal development CI. It is a reusable release template, so the boxes are intentionally left unchecked in the repository. During a release, every required item must be verified for the exact release commit before the tag is created.
 
 ## Automated quality gates
 
 - [ ] `composer validate --strict`
-- [ ] `composer audit --locked` against the dependency set being released
+- [ ] `composer audit` against the dependency set being released
 - [ ] Full PHPUnit suite
 - [ ] PHPStan at the repository's maximum configured level
 - [ ] PHP-CS-Fixer check
@@ -86,7 +86,7 @@ For the `1.x` series, the public surface listed above is a backward-compatibilit
 
 ## Release hygiene
 
-- [ ] PR diff receives a final code/security/concurrency review
+- [ ] Public release candidate receives a final code/security/concurrency review
 - [ ] Public names and signatures receive a final manual review immediately before tagging
 - [ ] Public history is prepared under the maintainer authorship/signing process
 - [ ] No secrets, private infrastructure details, test credentials, local paths, private CI configuration, or internal development-plan files are present in tracked files/history intended for publication
