@@ -1,0 +1,56 @@
+name: Feature request
+description: Suggest an improvement for HttpIdempotencyBundle
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement.
+
+        Please keep the request focused on a concrete problem or use case.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or API you would like to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Are there existing approaches or workarounds you have considered?
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Backward compatibility
+      description: Could this affect the stable 1.x public API or existing behavior?
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add examples, references, or other information that may help explain the request.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues for a similar request.
+          required: true
+        - label: This request focuses on one concrete problem or improvement.
+          required: true
