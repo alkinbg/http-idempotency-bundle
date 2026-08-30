@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMPOSER_ROOT_VERSION: 1.0.x-dev
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6399:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --with-all-dependencies --no-interaction --prefer-dist --no-progress
+
+      - name: Validate Composer metadata
+        run: composer validate --strict
+
+      - name: Check platform requirements
+        run: composer check-platform-reqs
+
+      - name: Audit dependencies
+        run: composer audit
+
+      - name: Redis integration
+        env:
+          REDIS_URL: redis://127.0.0.1:6399
+        run: vendor/bin/phpunit tests/Integration/RedisBackendsTest.php
+
+      - name: PHPUnit
+        run: composer test
+
+      - name: PHPStan
+        run: composer analyse
+
+      - name: Coding style
+        run: composer format:check
+
+  compatibility:
+    name: Compatibility
+    needs: qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      COMPOSER_ROOT_VERSION: 1.0.x-dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Build PHP 8.2 compatibility image
+        run: |
+          docker build \
+            -f tests/Smoke/Dockerfile.php82 \
+            -t "http-idempotency-php82:${GITHUB_RUN_ID}" \
+            .
+
+      - name: Symfony 7.4 / PHP 8.2 prefer-lowest QA
+        run: |
+          docker run --rm \
+            -e COMPOSER_ROOT_VERSION=1.0.x-dev \
+            -v "$PWD:/source:ro" \
+            "http-idempotency-php82:${GITHUB_RUN_ID}" \
+            bash -lc '
+              cp -a /source /work-package
+              git config --global --add safe.directory /work-package
+              cd /work-package
+              composer update --prefer-lowest --prefer-stable --with-all-dependencies --no-interaction --no-progress
+              composer qa
+            '
+
+      - name: Symfony 7.4 skeleton smoke test
+        run: |
+          docker run --rm \
+            -v "$PWD:/package:ro" \
+            "http-idempotency-php82:${GITHUB_RUN_ID}" \
+            bash /package/tests/Smoke/skeleton-app.sh '7.4.*' /package 8107
+
+      - name: Latest supported dependencies QA
+        run: |
+          composer update --with-all-dependencies --no-interaction --prefer-dist --no-progress
+          composer qa
+
+      - name: Symfony 8.1 skeleton smoke test
+        run: bash tests/Smoke/skeleton-app.sh '8.1.*' "$PWD" 8108
+
+      - name: Remove compatibility image
+        if: always()
+        run: docker image rm -f "http-idempotency-php82:${GITHUB_RUN_ID}" >/dev/null 2>&1 || true

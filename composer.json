@@ -1,0 +1,80 @@
+{
+    "name": "alkinbg/http-idempotency-bundle",
+    "type": "symfony-bundle",
+    "description": "HTTP request idempotency for Symfony using Idempotency-Key, request fingerprints, shared state, and Symfony Lock.",
+    "keywords": [
+        "symfony",
+        "http",
+        "idempotency",
+        "idempotency-key",
+        "api",
+        "concurrency",
+        "retry"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Alkin Fehim"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/alkinbg/http-idempotency-bundle/issues",
+        "source": "https://github.com/alkinbg/http-idempotency-bundle"
+    },
+    "require": {
+        "php": ">=8.2",
+        "psr/cache": "^3.0",
+        "symfony/config": "^7.4 || ^8.1",
+        "symfony/dependency-injection": "^7.4 || ^8.1",
+        "symfony/event-dispatcher": "^7.4 || ^8.1",
+        "symfony/http-foundation": "^7.4 || ^8.1",
+        "symfony/http-kernel": "^7.4 || ^8.1",
+        "symfony/lock": "^7.4 || ^8.1",
+        "symfony/security-core": "^7.4 || ^8.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.90",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^11.5 || ^12.5",
+        "predis/predis": "^2.3 || ^3.0",
+        "symfony/browser-kit": "^7.4 || ^8.1",
+        "symfony/cache": "^7.4 || ^8.1",
+        "symfony/framework-bundle": "^7.4 || ^8.1",
+        "symfony/routing": "^7.4 || ^8.1",
+        "symfony/runtime": "^7.4 || ^8.1",
+        "symfony/security-bundle": "^7.4 || ^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Alkin\\HttpIdempotencyBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Alkin\\HttpIdempotencyBundle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "validate:composer": "composer validate --strict",
+        "check:platform": "composer check-platform-reqs",
+        "security:audit": "composer audit",
+        "format": "php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+        "format:check": "php-cs-fixer check --diff --config=.php-cs-fixer.dist.php",
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=512M",
+        "qa": [
+            "@validate:composer",
+            "@check:platform",
+            "@security:audit",
+            "@format:check",
+            "@test",
+            "@analyse"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/runtime": true
+        },
+        "sort-packages": true
+    }
+}
